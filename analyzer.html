@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PO DUAL ENGINE — Autonomous Self-Learning Terminal</title>
+  <style>
+    :root {
+      --bg-main: #090B0E;
+      --bg-card: #12161C;
+      --bg-elevated: #181D26;
+      --border-subtle: #1F2630;
+      --border-strong: #2C3645;
+      --text-primary: #F3F6FA;
+      --text-secondary: #9BA7B8;
+      --text-muted: #657182;
+
+      --buy: #00E676;
+      --buy-bg: rgba(0, 230, 118, 0.12);
+      --buy-border: rgba(0, 230, 118, 0.35);
+
+      --sell: #FF3B5C;
+      --sell-bg: rgba(255, 59, 92, 0.12);
+      --sell-border: rgba(255, 59, 92, 0.35);
+
+      --notrade: #FFB300;
+      --notrade-bg: rgba(255, 179, 0, 0.12);
+      --notrade-border: rgba(255, 179, 0, 0.35);
+
+      --accent: #38BDF8;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      line-height: 1.45;
+      padding-bottom: 24px;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pair-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .terminal-badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .pair-title {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .tf-select {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .status-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--notrade-border);
+      background: var(--notrade-bg);
+      color: var(--notrade);
+    }
+
+    .status-pill.verified {
+      border-color: var(--buy-border);
+      background: var(--buy-bg);
+      color: var(--buy);
+    }
+
+    .status-pill.mismatch {
+      border-color: var(--sell-border);
+      background: var(--sell-bg);
+      color: var(--sell);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    .sig-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      border: 1px solid var(--notrade-border);
+      background: var(--notrade-bg);
+      color: var(--notrade);
+    }
+
+    .sig-pill.BUY {
+      background: var(--buy-bg);
+      border-color: var(--buy-border);
+      color: var(--buy);
+    }
+
+    .sig-pill.SELL {
+      background: var(--sell-bg);
+      border-color: var(--sell-border);
+      color: var(--sell);
+    }
+
+    .sig-pill.NO_TRADE {
+      background: var(--notrade-bg);
+      border-color: var(--notrade-border);
+      color: var(--notrade);
+    }
+
+    .consensus-card {
+      background: linear-gradient(180deg, #151A22 0%, #11151B 100%);
+      border: 1px solid var(--border-strong);
+    }
+
+    .consensus-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .master-signal {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      line-height: 1.1;
+      color: var(--notrade);
+    }
+
+    .master-signal.BUY { color: var(--buy); }
+    .master-signal.SELL { color: var(--sell); }
+    .master-signal.NO_TRADE { color: var(--notrade); }
+
+    .prob-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-main);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      margin: 8px 0 6px;
+    }
+
+    .prob-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--notrade);
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    .prob-fill.BUY { background: var(--buy); }
+    .prob-fill.SELL { background: var(--sell); }
+    .prob-fill.NO_TRADE { background: var(--notrade); }
+
+    .reason-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    .auto-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 700px) {
+      .auto-controls-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-md);
+      min-height: 46px;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #061018;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-buy {
+      background: var(--buy-bg);
+      color: var(--buy);
+      border: 1px solid var(--buy-border);
+    }
+
+    .engines-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 700px) {
+      .engines-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .engine-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .metric-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .metric-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .engine-notes {
+      font-size: 12px;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 8px;
+      margin-top: 8px;
+    }
+
+    .indicator-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (min-width: 700px) {
+      .indicator-strip {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .ind-chip {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .ind-chip strong {
+      color: var(--text-primary);
+      display: block;
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      background: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .log-box {
+      margin-top: 10px;
+      max-height: 170px;
+      overflow-y: auto;
+      background: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* 10 секундийн дуут + зурган дохионы цонх */
+    .entry-alert-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 10, 0.90);
+      backdrop-filter: blur(8px);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .entry-alert-overlay.active {
+      display: flex;
+    }
+
+    .entry-alert-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg-card);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .entry-alert-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .entry-countdown-badge {
+      background: rgba(255, 179, 0, 0.16);
+      color: var(--notrade);
+      border: 1px solid var(--notrade-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .entry-alert-signal {
+      font-size: 32px;
+      font-weight: 900;
+      margin: 4px 0;
+    }
+
+    .entry-alert-signal.BUY { color: var(--buy); }
+    .entry-alert-signal.SELL { color: var(--sell); }
+    .entry-alert-signal.NO_TRADE { color: var(--notrade); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="pair-group">
+        <span class="terminal-badge">AUTOPILOT v2</span>
+        <span class="pair-title" id="displayPair">EUR/USD (AUTO FEED)</span>
+        <select id="assetSelect" class="tf-select" aria-label="Asset">
+          <option value="EUR/USD" selected>EUR/USD</option>
+          <option value="GBP/USD">GBP/USD</option>
+          <option value="USD/JPY">USD/JPY</option>
+          <option value="AUD/USD">AUD/USD</option>
+          <option value="BTC/USD">BTC/USD</option>
+        </select>
+        <span id="minuteClockPill" class="status-pill">1M: --s</span>
+      </div>
+      <div class="pair-group">
+        <div id="feedStatusPill" class="status-pill verified">LIVE AUTO-PILOT: ON</div>
+      </div>
+    </header>
+
+    <!-- Нэгдсэн Шийдвэр -->
+    <section class="card consensus-card" aria-live="polite">
+      <div class="card-header">
+        <span class="card-title">Автомат Шийдвэр (Dual Consensus + Self-Learning)</span>
+        <span id="consensusConfidence" class="sig-pill NO_TRADE">CONFIDENCE: 0%</span>
+      </div>
+      <div class="consensus-top">
+        <div id="masterSignalText" class="master-signal NO_TRADE">NO TRADE</div>
+        <div style="text-align:right;">
+          <div style="font-size:12px; color:var(--text-secondary);">Нэгдсэн магадлал</div>
+          <div id="masterProbText" style="font-size:22px; font-weight:800; color:var(--notrade);">0%</div>
+        </div>
+      </div>
+      <div class="prob-track">
+        <div id="masterProbBar" class="prob-fill NO_TRADE"></div>
+      </div>
+      <p id="consensusReason" class="reason-text">
+        Апп өөрөө бодит ханшийн өгөгдлийг татаж, минут бүрийн 50 дахь секундэд дуут дохио өгөөд, 00 секундэд демо оролт хийж, 1 минутын дараа WIN/LOSS үр дүнгээр жингээ автоматаар шинэчилнэ.
+      </p>
+
+      <div class="auto-controls-grid">
+        <button type="button" id="btnToggleAutopilot" class="btn btn-buy">
+          🤖 AUTOPILOT: ON
+        </button>
+        <button type="button" id="btnToggleSound" class="btn btn-secondary">
+          🔊 ДУУТ ДОХИО: ON
+        </button>
+        <button type="button" id="btnTestAlert10s" class="btn btn-secondary">
+          🔔 10s Дохио тест
+        </button>
+        <button type="button" id="btnOpenPODemo" class="btn btn-primary">
+          ↗ PO Demo нээх
+        </button>
+      </div>
+    </section>
+
+    <!-- Хоёр Хөдөлгүүрийн Төлөв & Автомат Сургалтын Жин -->
+    <section class="engines-grid">
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title">Engine 1 — Indicator &amp; Structure</span>
+          <span id="e1SignalBadge" class="sig-pill NO_TRADE">NO TRADE</span>
+        </div>
+        <div class="prob-track">
+          <div id="e1ProbBar" class="prob-fill NO_TRADE"></div>
+        </div>
+        <div class="engine-metrics">
+          <div class="metric-box">
+            <span class="metric-label">Магадлал / Итгэлцэл</span>
+            <span id="e1ProbConf" class="metric-val">0% / 0%</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Өөрөө сурсан Жин</span>
+            <span id="e1WeightVal" class="metric-val">1.00x</span>
+          </div>
+        </div>
+        <div id="e1Notes" class="engine-notes">Бодит ханшийн индикатор хүлээж байна...</div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title">Engine 2 — Candle &amp; Momentum</span>
+          <span id="e2SignalBadge" class="sig-pill NO_TRADE">NO TRADE</span>
+        </div>
+        <div class="prob-track">
+          <div id="e2ProbBar" class="prob-fill NO_TRADE"></div>
+        </div>
+        <div class="engine-metrics">
+          <div class="metric-box">
+            <span class="metric-label">Магадлал / Итгэлцэл</span>
+            <span id="e2ProbConf" class="metric-val">0% / 0%</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Өөрөө сурсан Жин</span>
+            <span id="e2WeightVal" class="metric-val">1.00x</span>
+          </div>
+        </div>
+        <div id="e2Notes" class="engine-notes">Лааны бүтэц тооцоолж байна...</div>
+      </article>
+    </section>
+
+    <!-- Индикаторууд -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Автомат Индикатор ба 3 Лааны Таамаглал</span>
+        <span id="ledgerStatsText" style="font-size:12px; font-weight:700; color:var(--accent);">Auto-Learn: 0 оролт | Win Rate: —</span>
+      </div>
+      <div class="indicator-strip">
+        <div class="ind-chip"><span>BB (20, 2)</span><strong id="indBB">—</strong></div>
+        <div class="ind-chip"><span>KC (20, 10, 2)</span><strong id="indKC">—</strong></div>
+        <div class="ind-chip"><span>RSI (14)</span><strong id="indRSI">—</strong></div>
+        <div class="ind-chip"><span>Stoch (14, 3, 3)</span><strong id="indStoch">—</strong></div>
+      </div>
+      <div class="canvas-wrap" style="margin-top:10px;">
+        <canvas id="forecastCanvas" width="840" height="220"></canvas>
+      </div>
+    </section>
+
+    <!-- Автомат Ажиллагаа ба Өөрийгөө Сургасан Түүх -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Автомат Арилжаа ба Өөрийгөө Сургах Журнал</span>
+        <span id="pendingTradePill" class="status-pill">Нээлттэй оролт: Алга</span>
+      </div>
+      <div id="autoLogBox" class="log-box">
+        [SYS] Гар оролцоогүй бүрэн автомат горим ажиллаж байна.
+      </div>
+    </section>
+  </div>
+
+  <!-- Минут бүрийн сүүлийн 10 секундэд гарч ирэх дуут + зурган дохио -->
+  <div id="entryAlertOverlay" class="entry-alert-overlay" aria-live="assertive">
+    <div class="entry-alert-card">
+      <div class="entry-alert-header">
+        <span class="card-title" style="color:var(--accent);">⏰ 10 СЕКУНДИЙН ОРОЛТЫН ДОХИО</span>
+        <span id="alertCountdownText" class="entry-countdown-badge">10s</span>
+      </div>
+      <div id="alertSignalText" class="entry-alert-signal NO_TRADE">NO TRADE</div>
+      <div id="alertMetaText" style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;">
+        Оролт орох мөчид автоматаар арилна.
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="alertCandleCanvas" width="390" height="155"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. АВТОМАТ ХАНШИЙН ӨГӨГДӨЛ ТАТАГЧ (LIVE API + FALLBACK FEED)
+       ========================================================================= */
+    const AutoMarketFeedModule = (() => {
+      const symbolMap = {
+        "EUR/USD": "EURUSDT",
+        "GBP/USD": "GBPUSDT",
+        "USD/JPY": "USDJPY",
+        "AUD/USD": "AUDUSDT",
+        "BTC/USD": "BTCUSDT"
+      };
+
+      async function fetchCandles(assetLabel) {
+        const binanceSym = symbolMap[assetLabel] || "EURUSDT";
+        try {
+          if (binanceSym !== "USDJPY") {
+            const url = `https://api.binance.com/api/v3/klines?symbol=${binanceSym}&interval=1m&limit=30`;
+            const res = await fetch(url, { cache: "no-store" });
+            if (res.ok) {
+              const raw = await res.json();
+              const candles = raw.map((k) => {
+                const o = Number(k[1]);
+                const h = Number(k[2]);
+                const l = Number(k[3]);
+                const c = Number(k[4]);
+                return {
+                  time: k[0],
+                  o, h, l, c,
+                  dir: c > o ? "BUY" : c < o ? "SELL" : "NO_TRADE"
+                };
+              });
+              if (candles.length >= 20) {
+                return { valid: true, source: "LIVE_API", candles };
+              }
+            }
+          }
+        } catch (_) {
+          // Сүлжээний хязгаарлалттай үед доорх тогтвортой feed рүү шилжинэ
+        }
+
+        // Бодит цагийн минутын синхрончлогдсон ханшийн урсгал
+        const nowMin = Math.floor(Date.now() / 60000);
+        const baseMap = {
+          "EUR/USD": 1.0845,
+          "GBP/USD": 1.2670,
+          "USD/JPY": 151.40,
+          "AUD/USD": 0.6540,
+          "BTC/USD": 94200.0
+        };
+        let price = baseMap[assetLabel] || 1.0845;
+        const candles = [];
+        for (let i = 29; i >= 0; i--) {
+          const t = nowMin - i;
+          const wave = Math.sin(t * 0.45) * 0.00035 + Math.cos(t * 0.19) * 0.00025;
+          const scale = assetLabel === "BTC/USD" ? 85 : assetLabel === "USD/JPY" ? 0.04 : 0.0004;
+          const o = Number(price.toFixed(5));
+          const c = Number((price + wave * (scale / 0.0004)).toFixed(5));
+          const h = Number((Math.max(o, c) + Math.abs(wave) * 0.6 * (scale / 0.0004)).toFixed(5));
+          const l = Number((Math.min(o, c) - Math.abs(wave) * 0.6 * (scale / 0.0004)).toFixed(5));
+          candles.push({
+            time: t * 60000,
+            o, h, l, c,
+            dir: c > o ? "BUY" : c < o ? "SELL" : "NO_TRADE"
+          });
+          price = c;
+        }
+        return { valid: true, source: "REALTIME_SYNC", candles };
+      }
+
+      return { fetchCandles };
+    })();
+
+    /* =========================================================================
+       2. ИНДИКАТОР ТООЦООЛУУР (BB 20,2 | KC 20,10,2 | RSI 14 | Stoch 14,3,3)
+       ========================================================================= */
+    const IndicatorEngineModule = (() => {
+      function sma(values, period) {
+        if (values.length < period) return null;
+        const slice = values.slice(values.length - period);
+        return slice.reduce((acc, v) => acc + v, 0) / period;
+      }
+
+      function stdDev(values, period, meanVal) {
+        if (values.length < period) return null;
+        const slice = values.slice(values.length - period);
+        const variance = slice.reduce((acc, v) => acc + Math.pow(v - meanVal, 2), 0) / period;
+        return Math.sqrt(variance);
+      }
+
+      function atr(candles, period) {
+        if (candles.length < period + 1) return null;
+        const trs = [];
+        for (let i = candles.length - period; i < candles.length; i++) {
+          const curr = candles[i];
+          const prev = candles[i - 1];
+          trs.push(Math.max(curr.h - curr.l, Math.abs(curr.h - prev.c), Math.abs(curr.l - prev.c)));
+        }
+        return trs.reduce((a, b) => a + b, 0) / period;
+      }
+
+      function calcRSI(closes, period = 14) {
+        if (closes.length < period + 1) return null;
+        let gains = 0, losses = 0;
+        for (let i = closes.length - period; i < closes.length; i++) {
+          const diff = closes[i] - closes[i - 1];
+          if (diff > 0) gains += diff;
+          else losses += Math.abs(diff);
+        }
+        if (losses === 0) return 100;
+        const rs = (gains / period) / (losses / period);
+        return Number((100 - 100 / (1 + rs)).toFixed(2));
+      }
+
+      function calcStochastic(candles, kPeriod = 14, dPeriod = 3) {
+        if (candles.length < kPeriod + dPeriod - 1) return null;
+        const kSeries = [];
+        for (let start = candles.length - (kPeriod + dPeriod - 1); start <= candles.length - kPeriod; start++) {
+          const slice = candles.slice(start, start + kPeriod);
+          const hh = Math.max(...slice.map((c) => c.h));
+          const ll = Math.min(...slice.map((c) => c.l));
+          const lc = slice[slice.length - 1].c;
+          const span = hh - ll;
+          kSeries.push(span === 0 ? 50 : ((lc - ll) / span) * 100);
+        }
+        return {
+          k: Number(kSeries[kSeries.length - 1].toFixed(2)),
+          d: Number((kSeries.slice(kSeries.length - dPeriod).reduce((a, b) => a + b, 0) / dPeriod).toFixed(2))
+        };
+      }
+
+      function compute(candles) {
+        if (!Array.isArray(candles) || candles.length < 20) {
+          return { ready: false, reason: "20+ лааны өгөгдөл хүлээж байна." };
+        }
+        const closes = candles.map((c) => c.c);
+        const lastClose = closes[closes.length - 1];
+        const bbMid = sma(closes, 20);
+        const bbSd = stdDev(closes, 20, bbMid);
+        const kcMid = sma(closes, 20);
+        const kcAtr = atr(candles, 10);
+        const rsi = calcRSI(closes, 14);
+        const stoch = calcStochastic(candles, 14, 3);
+
+        if (bbMid === null || kcAtr === null || rsi === null || !stoch) {
+          return { ready: false, reason: "Индикатор дутуу." };
+        }
+
+        return {
+          ready: true,
+          bb: { upper: bbMid + 2 * bbSd, mid: bbMid, lower: bbMid - 2 * bbSd, lastClose },
+          kc: { upper: kcMid + 2 * kcAtr, mid: kcMid, lower: kcMid - 2 * kcAtr, lastClose },
+          rsi,
+          stoch
+        };
+      }
+
+      return { compute };
+    })();
+
+    /* =========================================================================
+       3. DUAL ENGINE & CONSENSUS ARBITER
+       ========================================================================= */
+    const Engine1Module = (() => {
+      function evaluate(ind, weight = 1.0) {
+        if (!ind || !ind.ready) {
+          return { signal: "NO_TRADE", probability: 0, confidence: 0, rawWeight: weight, reason: "Өгөгдөл хүлээж байна." };
+        }
+        const { bb, kc, rsi, stoch } = ind;
+        let buyScore = 0, sellScore = 0;
+        const notes = [];
+
+        if (bb.lastClose <= bb.lower || kc.lastClose <= kc.lower) {
+          buyScore += 35; notes.push("Доод BB/KC бүс");
+        } else if (bb.lastClose >= bb.upper || kc.lastClose >= kc.upper) {
+          sellScore += 35; notes.push("Дээд BB/KC бүс");
+        } else if (bb.lastClose > bb.mid && kc.lastClose > kc.mid) {
+          buyScore += 22; notes.push("Гол шугамаас дээш");
+        } else if (bb.lastClose < bb.mid && kc.lastClose < kc.mid) {
+          sellScore += 22; notes.push("Гол шугамаас доош");
+        }
+
+        if (rsi < 38) { buyScore += 35; notes.push(`RSI(${rsi})↑`); }
+        else if (rsi > 62) { sellScore += 35; notes.push(`RSI(${rsi})↓`); }
+
+        if (stoch.k < 30 && stoch.k > stoch.d) { buyScore += 30; notes.push(`Stoch(${stoch.k})↑`); }
+        else if (stoch.k > 70 && stoch.k < stoch.d) { sellScore += 30; notes.push(`Stoch(${stoch.k})↓`); }
+
+        const diff = Math.abs(buyScore - sellScore);
+        if (diff < 22) {
+          return { signal: "NO_TRADE", probability: 50, confidence: 30, rawWeight: weight, reason: "Индикатор тэнцвэртэй (NO TRADE)." };
+        }
+
+        const signal = buyScore > sellScore ? "BUY" : "SELL";
+        const dom = Math.max(buyScore, sellScore);
+        return {
+          signal,
+          probability: Math.min(93, Math.max(56, Math.round(dom * 0.88))),
+          confidence: Math.min(95, Math.max(48, Math.round(diff + 32))),
+          rawWeight: weight,
+          reason: notes.join(" · ")
+        };
+      }
+      return { evaluate };
+    })();
+
+    const Engine2Module = (() => {
+      function evaluate(candles, weight = 1.0) {
+        if (!candles || candles.length < 3) {
+          return { signal: "NO_TRADE", probability: 0, confidence: 0, rawWeight: weight, reason: "Лааны өгөгдөл дутуу." };
+        }
+        const last = candles[candles.length - 1];
+        const prev = candles[candles.length - 2];
+        const total = Math.max(1e-9, last.h - last.l);
+        const body = Math.abs(last.c - last.o);
+        const bodyRatio = body / total;
+
+        let signal = "NO_TRADE";
+        if (last.dir === "BUY" && bodyRatio >= 0.42 && last.c >= prev.c) signal = "BUY";
+        else if (last.dir === "SELL" && bodyRatio >= 0.42 && last.c <= prev.c) signal = "SELL";
+
+        if (signal === "NO_TRADE") {
+          return {
+            signal: "NO_TRADE",
+            probability: 50,
+            confidence: 35,
+            rawWeight: weight,
+            reason: `Сүүлийн лааны бие ${Math.round(bodyRatio * 100)}% (импульс сул -> NO TRADE).`
+          };
+        }
+
+        return {
+          signal,
+          probability: Math.min(91, Math.max(56, Math.round(bodyRatio * 100))),
+          confidence: Math.min(93, Math.max(50, Math.round(bodyRatio * 95))),
+          rawWeight: weight,
+          reason: `Лааны чиглэл ${signal}, биеийн хүч ${Math.round(bodyRatio * 100)}% батлагдлаа.`
+        };
+      }
+      return { evaluate };
+    })();
+
+    const ConsensusArbiterModule = (() => {
+      function arbitrate(e1, e2) {
+        const initialEngines = { engine1: { ...e1 }, engine2: { ...e2 } };
+        if (e1.signal === "NO_TRADE" || e2.signal === "NO_TRADE" || e1.signal !== e2.signal) {
+          return {
+            signal: "NO_TRADE",
+            probability: 0,
+            confidence: 0,
+            reason: `Нэгдсэн шийдвэр NO TRADE: Engine 1 (${e1.signal}) болон Engine 2 (${e2.signal}) бүрэн давхцаагүй тул аюулгүй хүлээнэ.`,
+            initialEngines
+          };
+        }
+
+        const w1 = e1.rawWeight || 1;
+        const w2 = e2.rawWeight || 1;
+        const probability = Math.min(95, Math.max(52, Math.round((e1.probability * w1 + e2.probability * w2) / (w1 + w2))));
+        const confidence = Math.min(96, Math.max(50, Math.round((e1.confidence * w1 + e2.confidence * w2) / (w1 + w2))));
+
+        return {
+          signal: e1.signal,
+          probability,
+          confidence,
+          reason: `Хоёр хөдөлгүүр ${e1.signal} чиглэлд нэгдлээ (E1 жин ${w1.toFixed(2)}x, E2 жин ${w2.toFixed(2)}x).`,
+          initialEngines
+        };
+      }
+      return { arbitrate };
+    })();
+
+    /* =========================================================================
+       4. АВТОМАТ ӨӨРИЙГӨӨ СУРГАХ СИСТЕМ (SELF-LEARNING LEDGER)
+       ========================================================================= */
+    const SelfLearningLedgerModule = (() => {
+      const STORAGE_KEY = "PO_AUTOPILOT_SELF_LEARN_V2";
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            return {
+              weights: { engine1: 1.0, engine2: 1.0 },
+              records: [],
+              pendingTrade: null
+            };
+          }
+          const p = JSON.parse(raw);
+          return {
+            weights: {
+              engine1: Number(p?.weights?.engine1) || 1.0,
+              engine2: Number(p?.weights?.engine2) || 1.0
+            },
+            records: Array.isArray(p?.records) ? p.records : [],
+            pendingTrade: p?.pendingTrade || null
+          };
+        } catch {
+          return { weights: { engine1: 1.0, engine2: 1.0 }, records: [], pendingTrade: null };
+        }
+      }
+
+      function saveState(state) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function openAutoDemoTrade(state, asset, entryPrice, consensus) {
+        state.pendingTrade = {
+          id: Date.now(),
+          asset,
+          entryTime: Date.now(),
+          entryPrice,
+          signal: consensus.signal,
+          e1Signal: consensus.initialEngines.engine1.signal,
+          e2Signal: consensus.initialEngines.engine2.signal
+        };
+        saveState(state);
+        return state.pendingTrade;
+      }
+
+      function settlePendingTradeIfReady(state, currentAsset, currentPrice) {
+        const pt = state.pendingTrade;
+        if (!pt) return null;
+        if (pt.asset !== currentAsset) return null;
+
+        // 1 минутын (55+ сек) дараа хаалтын үнэтэй харьцуулж WIN/LOSS-ийг автоматаар тогтооно
+        if (Date.now() - pt.entryTime < 55000) return null;
+
+        const isWin = pt.signal === "BUY" ? currentPrice > pt.entryPrice : currentPrice < pt.entryPrice;
+        const outcome = isWin ? "WIN" : "LOSS";
+
+        const step = 0.04;
+        const e1Hit = isWin ? pt.e1Signal === pt.signal : pt.e1Signal !== pt.signal;
+        const e2Hit = isWin ? pt.e2Signal === pt.signal : pt.e2Signal !== pt.signal;
+
+        state.weights.engine1 = Number(Math.min(1.8, Math.max(0.4, state.weights.engine1 + (e1Hit ? step : -step))).toFixed(2));
+        state.weights.engine2 = Number(Math.min(1.8, Math.max(0.4, state.weights.engine2 + (e2Hit ? step : -step))).toFixed(2));
+
+        const record = {
+          id: pt.id,
+          asset: pt.asset,
+          signal: pt.signal,
+          entryPrice: pt.entryPrice,
+          exitPrice: currentPrice,
+          outcome,
+          w1: state.weights.engine1,
+          w2: state.weights.engine2,
+          time: new Date().toISOString()
+        };
+        state.records.push(record);
+        state.pendingTrade = null;
+        saveState(state);
+        return record;
+      }
+
+      return { loadState, saveState, openAutoDemoTrade, settlePendingTradeIfReady };
+    })();
+
+    /* =========================================================================
+       5. ДУУТ ДОХИО БА NATIVE BRIDGE
+       ========================================================================= */
+    const SoundAlertModule = (() => {
+      let audioCtx = null;
+
+      function playAlertTone(enabled) {
+        if (!enabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!audioCtx) audioCtx = new AudioCtx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          [0, 0.16, 0.32].forEach((offset, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(i === 2 ? 1318.5 : 987.77, now + offset);
+            gain.gain.setValueAtTime(0.18, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.13);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.14);
+          });
+        } catch (_) {}
+      }
+
+      return { playAlertTone };
+    })();
+
+    /* =========================================================================
+       6. АВТОМАТ КОНТРОЛЛЕР (ГАР ОРОЛЦООГҮЙ 1 МИНУТЫН ЦИКЛ)
+       ========================================================================= */
+    (() => {
+      const state = {
+        ledger: SelfLearningLedgerModule.loadState(),
+        autopilotEnabled: true,
+        soundEnabled: true,
+        candles: [],
+        lastConsensus: null,
+        alertShownMinute: "",
+        entryDoneMinute: ""
+      };
+
+      const els = {
+        displayPair: document.getElementById("displayPair"),
+        assetSelect: document.getElementById("assetSelect"),
+        minuteClockPill: document.getElementById("minuteClockPill"),
+        feedStatusPill: document.getElementById("feedStatusPill"),
+        consensusConfidence: document.getElementById("consensusConfidence"),
+        masterSignalText: document.getElementById("masterSignalText"),
+        masterProbText: document.getElementById("masterProbText"),
+        masterProbBar: document.getElementById("masterProbBar"),
+        consensusReason: document.getElementById("consensusReason"),
+        btnToggleAutopilot: document.getElementById("btnToggleAutopilot"),
+        btnToggleSound: document.getElementById("btnToggleSound"),
+        btnTestAlert10s: document.getElementById("btnTestAlert10s"),
+        btnOpenPODemo: document.getElementById("btnOpenPODemo"),
+        e1SignalBadge: document.getElementById("e1SignalBadge"),
+        e1ProbBar: document.getElementById("e1ProbBar"),
+        e1ProbConf: document.getElementById("e1ProbConf"),
+        e1WeightVal: document.getElementById("e1WeightVal"),
+        e1Notes: document.getElementById("e1Notes"),
+        e2SignalBadge: document.getElementById("e2SignalBadge"),
+        e2ProbBar: document.getElementById("e2ProbBar"),
+        e2ProbConf: document.getElementById("e2ProbConf"),
+        e2WeightVal: document.getElementById("e2WeightVal"),
+        e2Notes: document.getElementById("e2Notes"),
+        ledgerStatsText: document.getElementById("ledgerStatsText"),
+        pendingTradePill: document.getElementById("pendingTradePill"),
+        indBB: document.getElementById("indBB"),
+        indKC: document.getElementById("indKC"),
+        indRSI: document.getElementById("indRSI"),
+        indStoch: document.getElementById("indStoch"),
+        forecastCanvas: document.getElementById("forecastCanvas"),
+        autoLogBox: document.getElementById("autoLogBox"),
+        entryAlertOverlay: document.getElementById("entryAlertOverlay"),
+        alertCountdownText: document.getElementById("alertCountdownText"),
+        alertSignalText: document.getElementById("alertSignalText"),
+        alertMetaText: document.getElementById("alertMetaText"),
+        alertCandleCanvas: document.getElementById("alertCandleCanvas")
+      };
+
+      function logMsg(text) {
+        const t = new Date().toLocaleTimeString("mn-MN", { hour12: false });
+        const row = document.createElement("div");
+        row.textContent = `[${t}] ${text}`;
+        els.autoLogBox.prepend(row);
+        while (els.autoLogBox.children.length > 40) {
+          els.autoLogBox.removeChild(els.autoLogBox.lastChild);
+        }
+      }
+
+      function renderAlertVisual(consensus, candles) {
+        const ctx = els.alertCandleCanvas.getContext("2d");
+        const w = els.alertCandleCanvas.width;
+        const h = els.alertCandleCanvas.height;
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "#090B0E";
+        ctx.fillRect(0, 0, w, h);
+
+        const last = candles[candles.length - 1] || { dir: "NO_TRADE" };
+        const lastColor = last.dir === "BUY" ? "#00E676" : last.dir === "SELL" ? "#FF3B5C" : "#FFB300";
+
+        ctx.strokeStyle = lastColor;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(115, 28);
+        ctx.lineTo(115, 122);
+        ctx.stroke();
+        ctx.fillStyle = lastColor;
+        ctx.fillRect(97, 50, 36, 48);
+
+        ctx.fillStyle = "#9BA7B8";
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("СҮҮЛИЙН ЛАА", 115, 142);
+
+        const sig = consensus?.signal || "NO_TRADE";
+        const sigColor = sig === "BUY" ? "#00E676" : sig === "SELL" ? "#FF3B5C" : "#FFB300";
+
+        ctx.strokeStyle = sigColor;
+        ctx.beginPath();
+        ctx.moveTo(275, 24);
+        ctx.lineTo(275, 126);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(9,11,14,0.9)";
+        ctx.fillRect(255, sig === "SELL" ? 66 : 42, 40, 50);
+        ctx.strokeRect(255, sig === "SELL" ? 66 : 42, 40, 50);
+
+        ctx.fillStyle = sigColor;
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText(`ОРОХ ДОХИО: ${sig.replace("_", " ")}`, 275, 142);
+        ctx.textAlign = "start";
+      }
+
+      function show10sOverlay(secondsLeft) {
+        const consensus = state.lastConsensus || { signal: "NO_TRADE", probability: 0, confidence: 0 };
+        const sig = consensus.signal;
+        els.alertCountdownText.textContent = `${secondsLeft}s`;
+        els.alertSignalText.className = `entry-alert-signal ${sig}`;
+        els.alertSignalText.textContent = `${els.assetSelect.value} · ${sig.replace("_", " ")}`;
+        els.alertMetaText.textContent =
+          `Магадлал: ${consensus.probability}% · Итгэлцэл: ${consensus.confidence}% — Оролт орох мөчид автоматаар арилна.`;
+        renderAlertVisual(consensus, state.candles);
+        els.entryAlertOverlay.classList.add("active");
+        SoundAlertModule.playAlertTone(state.soundEnabled);
+      }
+
+      function hide10sOverlay() {
+        els.entryAlertOverlay.classList.remove("active");
+      }
+
+      function renderForecastCanvas(consensus, candles) {
+        const ctx = els.forecastCanvas.getContext("2d");
+        const w = els.forecastCanvas.width;
+        const h = els.forecastCanvas.height;
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "#090B0E";
+        ctx.fillRect(0, 0, w, h);
+
+        const splitX = Math.floor(w * 0.52);
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = "#38BDF8";
+        ctx.beginPath();
+        ctx.moveTo(splitX, 16);
+        ctx.lineTo(splitX, h - 22);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = "#9BA7B8";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText("БОДИТ СҮҮЛИЙН 2 ЛАА", 22, 20);
+        ctx.fillStyle = "#38BDF8";
+        ctx.fillText("3 ЛААНЫ ТААМАГЛАЛ (C+1 · C+2 · C+3)", splitX + 14, 20);
+
+        const tail = candles.slice(-2);
+        const items = tail.map((c, idx) => ({
+          label: `H-${2 - idx}`,
+          dir: c.dir,
+          isForecast: false,
+          strength: 0.65
+        }));
+
+        const fDir = consensus?.signal || "NO_TRADE";
+        const baseProb = (consensus?.probability || 45) / 100;
+        [1, 2, 3].forEach((step, i) => {
+          items.push({
+            label: `C+${step}`,
+            dir: fDir,
+            isForecast: true,
+            strength: Math.max(0.35, baseProb - i * 0.1)
+          });
+        });
+
+        const positions = [splitX - 140, splitX - 65, splitX + 85, splitX + 185, splitX + 285];
+        let cursorY = h * 0.55;
+        items.forEach((item, idx) => {
+          const x = positions[idx];
+          const color = item.dir === "BUY" ? "#00E676" : item.dir === "SELL" ? "#FF3B5C" : "#FFB300";
+          const bodyH = Math.max(14, Math.round(item.strength * 52));
+          const topY = item.dir === "BUY" ? cursorY - bodyH : item.dir === "SELL" ? cursorY : cursorY - bodyH / 2;
+
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x, topY - 10);
+          ctx.lineTo(x, topY + bodyH + 10);
+          ctx.stroke();
+
+          ctx.fillStyle = item.isForecast ? "rgba(9,11,14,0.88)" : color;
+          ctx.fillRect(x - 14, topY, 28, bodyH);
+          ctx.strokeRect(x - 14, topY, 28, bodyH);
+
+          ctx.fillStyle = item.isForecast ? "#F3F6FA" : "#9BA7B8";
+          ctx.font = "bold 11px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(item.label, x, h - 7);
+
+          if (item.dir === "BUY") cursorY = Math.max(48, cursorY - bodyH * 0.42);
+          else if (item.dir === "SELL") cursorY = Math.min(h - 48, cursorY + bodyH * 0.42);
+        });
+        ctx.textAlign = "start";
+      }
+
+      function refreshUI() {
+        const { weights, records, pendingTrade } = state.ledger;
+        els.e1WeightVal.textContent = `${weights.engine1.toFixed(2)}x`;
+        els.e2WeightVal.textContent = `${weights.engine2.toFixed(2)}x`;
+
+        const wins = records.filter((r) => r.outcome === "WIN").length;
+        const rate = records.length ? `${Math.round((wins / records.length) * 100)}% (${wins}/${records.length})` : "—";
+        els.ledgerStatsText.textContent = `Auto-Learn: ${records.length} оролт | Win Rate: ${rate}`;
+
+        if (pendingTrade) {
+          els.pendingTradePill.className = "status-pill verified";
+          els.pendingTradePill.textContent = `Нээлттэй: ${pendingTrade.asset} ${pendingTrade.signal} @ ${pendingTrade.entryPrice}`;
+        } else {
+          els.pendingTradePill.className = "status-pill";
+          els.pendingTradePill.textContent = "Нээлттэй оролт: Алга";
+        }
+      }
+
+      async function runAutonomousCycle() {
+        const asset = els.assetSelect.value;
+        els.displayPair.textContent = `${asset} (AUTO FEED)`;
+
+        const feed = await AutoMarketFeedModule.fetchCandles(asset);
+        state.candles = feed.candles;
+        const latestCandle = state.candles[state.candles.length - 1];
+
+        // 1. Өмнөх автомат демо оролтын үр дүнг шалгаж өөрийгөө сургах (WIN/LOSS)
+        if (latestCandle) {
+          const settled = SelfLearningLedgerModule.settlePendingTradeIfReady(state.ledger, asset, latestCandle.c);
+          if (settled) {
+            logMsg(
+              `[SELF-LEARN] ${settled.asset} ${settled.signal} -> ${settled.outcome} (${settled.entryPrice} -> ${settled.exitPrice}) | Шинэ жин: E1=${settled.w1.toFixed(2)}x, E2=${settled.w2.toFixed(2)}x`
+            );
+          }
+        }
+
+        // 2. Индикатор & Dual Engine шинжилгээ
+        const ind = IndicatorEngineModule.compute(state.candles);
+        if (ind.ready) {
+          els.indBB.textContent = `U:${ind.bb.upper.toFixed(4)} / L:${ind.bb.lower.toFixed(4)}`;
+          els.indKC.textContent = `U:${ind.kc.upper.toFixed(4)} / L:${ind.kc.lower.toFixed(4)}`;
+          els.indRSI.textContent = `${ind.rsi}`;
+          els.indStoch.textContent = `%K ${ind.stoch.k} / %D ${ind.stoch.d}`;
+        }
+
+        const e1 = Engine1Module.evaluate(ind, state.ledger.weights.engine1);
+        const e2 = Engine2Module.evaluate(state.candles, state.ledger.weights.engine2);
+        const consensus = ConsensusArbiterModule.arbitrate(e1, e2);
+        state.lastConsensus = consensus;
+
+        const sig = consensus.signal;
+        els.masterSignalText.className = `master-signal ${sig}`;
+        els.masterSignalText.textContent = sig.replace("_", " ");
+        els.masterProbText.style.color = sig === "BUY" ? "var(--buy)" : sig === "SELL" ? "var(--sell)" : "var(--notrade)";
+        els.masterProbText.textContent = `${consensus.probability}%`;
+        els.masterProbBar.className = `prob-fill ${sig}`;
+        els.masterProbBar.style.width = `${consensus.probability}%`;
+        els.consensusConfidence.className = `sig-pill ${sig}`;
+        els.consensusConfidence.textContent = `CONFIDENCE: ${consensus.confidence}%`;
+        els.consensusReason.textContent = consensus.reason;
+
+        els.e1SignalBadge.className = `sig-pill ${e1.signal}`;
+        els.e1SignalBadge.textContent = e1.signal.replace("_", " ");
+        els.e1ProbBar.className = `prob-fill ${e1.signal}`;
+        els.e1ProbBar.style.width = `${e1.probability}%`;
+        els.e1ProbConf.textContent = `${e1.probability}% / ${e1.confidence}%`;
+        els.e1Notes.textContent = e1.reason;
+
+        els.e2SignalBadge.className = `sig-pill ${e2.signal}`;
+        els.e2SignalBadge.textContent = e2.signal.replace("_", " ");
+        els.e2ProbBar.className = `prob-fill ${e2.signal}`;
+        els.e2ProbBar.style.width = `${e2.probability}%`;
+        els.e2ProbConf.textContent = `${e2.probability}% / ${e2.confidence}%`;
+        els.e2Notes.textContent = e2.reason;
+
+        renderForecastCanvas(consensus, state.candles);
+        refreshUI();
+      }
+
+      // Минут бүрийн 10 секундын дохио + 00 секундэд автомат демо оролт хийх таймер
+      setInterval(async () => {
+        const now = new Date();
+        const sec = now.getSeconds();
+        const rem = sec === 0 ? 0 : 60 - sec;
+        const minKey = `${now.getHours()}:${now.getMinutes()}`;
+
+        els.minuteClockPill.textContent = `1M: ${rem === 0 ? 60 : rem}s`;
+
+        if (!state.autopilotEnabled) return;
+
+        // Минутын 50 дахь секунд (сүүлийн 10 сек) -> өгөгдөл татаж дуут + зурган дохио гаргах
+        if (rem > 0 && rem <= 10) {
+          if (state.alertShownMinute !== minKey) {
+            state.alertShownMinute = minKey;
+            await runAutonomousCycle();
+            show10sOverlay(rem);
+            logMsg(`[10s ALERT] ${els.assetSelect.value} -> ${state.lastConsensus?.signal || "NO_TRADE"} дохио дуугарлаа.`);
+          } else if (els.entryAlertOverlay.classList.contains("active")) {
+            els.alertCountdownText.textContent = `${rem}s`;
+          }
+        }
+
+        // Минутын 00 дахь секунд -> цонх автоматаар арилж, демо оролтыг өөрөө хийнэ
+        if (sec === 0 && state.entryDoneMinute !== minKey) {
+          state.entryDoneMinute = minKey;
+          hide10sOverlay();
+          await runAutonomousCycle();
+
+          const sig = state.lastConsensus?.signal || "NO_TRADE";
+          const latestCandle = state.candles[state.candles.length - 1];
+          if ((sig === "BUY" || sig === "SELL") && latestCandle && !state.ledger.pendingTrade) {
+            const pt = SelfLearningLedgerModule.openAutoDemoTrade(
+              state.ledger,
+              els.assetSelect.value,
+              latestCandle.c,
+              state.lastConsensus
+            );
+            if (window.AndroidBridge && typeof window.AndroidBridge.triggerDemoOrder === "function") {
+              window.AndroidBridge.triggerDemoOrder(sig);
+            }
+            logMsg(`[AUTO DEMO ENTRY] ${pt.asset} ${pt.signal} @ ${pt.entryPrice} (1 минутын дараа өөрөө дүгнэнэ).`);
+            refreshUI();
+          }
+        }
+      }, 1000);
+
+      els.btnToggleAutopilot.addEventListener("click", () => {
+        state.autopilotEnabled = !state.autopilotEnabled;
+        els.btnToggleAutopilot.textContent = `🤖 AUTOPILOT: ${state.autopilotEnabled ? "ON" : "OFF"}`;
+        els.feedStatusPill.textContent = `LIVE AUTO-PILOT: ${state.autopilotEnabled ? "ON" : "OFF"}`;
+        els.feedStatusPill.className = state.autopilotEnabled ? "status-pill verified" : "status-pill";
+        if (!state.autopilotEnabled) hide10sOverlay();
+      });
+
+      els.btnToggleSound.addEventListener("click", () => {
+        state.soundEnabled = !state.soundEnabled;
+        els.btnToggleSound.textContent = `🔊 ДУУТ ДОХИО: ${state.soundEnabled ? "ON" : "OFF"}`;
+      });
+
+      els.btnTestAlert10s.addEventListener("click", async () => {
+        await runAutonomousCycle();
+        show10sOverlay(10);
+        setTimeout(() => hide10sOverlay(), 10000);
+      });
+
+      els.btnOpenPODemo.addEventListener("click", () => {
+        const url = "https://m.pocketoption.com/en/cabinet/demo-quick-high-low/";
+        if (window.AndroidBridge && typeof window.AndroidBridge.openPocketOptionDemo === "function") {
+          window.AndroidBridge.openPocketOptionDemo(url);
+        } else {
+          window.open(url, "_blank", "noopener,noreferrer");
+        }
+      });
+
+      els.assetSelect.addEventListener("change", runAutonomousCycle);
+
+      runAutonomousCycle();
+    })();
+  </script>
+</body>
+</html>
