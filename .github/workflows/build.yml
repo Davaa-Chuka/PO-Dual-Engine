@@ -1,0 +1,67 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Organize flat files into Android project structure
+        run: |
+          if [ ! -d "app/src/main" ]; then
+            mkdir -p app/src/main/assets
+            
+            # Package нэрийг MainActivity.java дотроос уншиж зөв хавтас үүсгэх
+            PKG=$(grep -m 1 "^package " MainActivity.java | sed 's/package //;s/;//;s/\r//g' | tr '.' '/')
+            if [ -z "$PKG" ]; then
+              PKG="com/example/app"
+            fi
+            mkdir -p "app/src/main/java/$PKG"
+
+            # Файлуудыг стандарт байрлалд нь шилжүүлэх
+            [ -f "AndroidManifest.xml" ] && mv AndroidManifest.xml app/src/main/
+            [ -f "MainActivity.java" ] && mv MainActivity.java "app/src/main/java/$PKG/"
+            [ -f "analyzer.html" ] && mv analyzer.html app/src/main/assets/
+
+            # Хэрэв root дээрх build.gradle нь app модулийнх бол app/ хавтас руу зөөх
+            if grep -q "com.android.application" build.gradle 2>/dev/null; then
+              mv build.gradle app/build.gradle
+              cat << 'EOF' > build.gradle
+          plugins {
+              id 'com.android.application' version '8.5.0' apply false
+          }
+          EOF
+            fi
+
+            # settings.gradle дотор :app модуль заагдаагүй бол нэмэх
+            if ! grep -q ":app" settings.gradle 2>/dev/null; then
+              echo "include ':app'" >> settings.gradle
+            fi
+          fi
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/*.apk
