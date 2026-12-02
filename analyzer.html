@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#080d18"><title>PO DUAL ENGINE ANALYZER V5.0</title>
+<style>
+:root{--bg:#080d18;--panel:#111a2b;--panel2:#0d1524;--line:#26344b;--text:#e8eef9;--muted:#8ea0ba;--green:#20d69a;--red:#ff6377;--yellow:#f4c95d;--blue:#62a7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0%,#17253d 0,#080d18 42%);color:var(--text);font:14px system-ui,-apple-system,Segoe UI,sans-serif}header{padding:17px 14px 12px;max-width:1100px;margin:auto}h1{font-size:21px;margin:0 0 4px}.sub{font-size:11px;color:var(--muted)}main{max-width:1100px;margin:auto;padding:0 12px 30px}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 13px}.tab-btn{padding:14px 8px;border:1px solid #31435f;background:#111c2e;color:#aebed5;border-radius:12px;font-weight:800}.tab-btn.active{background:linear-gradient(100deg,#126eaa,#345fc6);color:white;border-color:#5798ed}.tab-panel{display:none}.tab-panel.active{display:block}.card{background:linear-gradient(160deg,#121d30,#0d1524);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:12px;box-shadow:0 10px 25px #0003;min-width:0}.section-title{font-size:14px;font-weight:800;margin:0 0 11px}.muted,.tiny{color:var(--muted)}.tiny{font-size:11px;line-height:1.5}label{display:block;color:var(--muted);font-size:11px;margin:0 0 6px}select,input,textarea,button{font:inherit}select,input,textarea{width:100%;background:#0a1220;color:var(--text);border:1px solid #30415d;border-radius:9px;padding:10px;outline:none}button{border:0;border-radius:9px;padding:11px 13px;font-weight:750;cursor:pointer;background:#263b5d;color:white}button.primary{background:linear-gradient(90deg,#147fba,#3869d8)}button.green{background:#087b5c}button.ghost{background:#1b2940;border:1px solid #34445e}button:disabled{opacity:.5}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.notice{border-left:3px solid var(--yellow);background:#211d13;color:#e8d9a6;padding:10px;border-radius:7px;font-size:11px;line-height:1.5}.notice.danger{border-color:var(--red);background:#291720;color:#ffc2cb}.metric{background:#0a1322;border:1px solid #25354c;border-radius:10px;padding:10px}.metric span{font-size:10px;color:var(--muted)}.metric b{display:block;font-size:19px;margin-top:4px}.signal{border-radius:13px;padding:14px;text-align:center;background:#101b2c;border:1px solid var(--line)}.signal strong{font-size:30px;display:block}.buy{color:var(--green)!important}.sell{color:var(--red)!important}.neutral{color:var(--yellow)!important}.progress{height:8px;background:#253249;border-radius:10px;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#16b982,#68d9ad)}.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:11px}.engine{border:1px solid #2a3a53;background:#0b1422;border-radius:12px;padding:11px}.engine h3{font-size:12px;margin:0 0 8px;color:#b8c9e2}.kv{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #1d2a3e;font-size:12px}.kv:last-child{border:0}.upload{border:1px dashed #49617f;border-radius:12px;padding:13px;text-align:center;background:#0a1322}.upload input{border:0;background:transparent}.preview-wrap{margin-top:9px;max-height:260px;overflow:auto;background:#070b12;border-radius:10px;text-align:center}.preview-wrap canvas{max-width:100%;height:auto;display:block;margin:auto}textarea{min-height:110px;resize:vertical;font:12px ui-monospace,monospace}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.history{max-height:160px;overflow:auto}.history div{padding:7px 0;border-bottom:1px solid #26344b;font-size:11px}#tab-pocket{display:none!important}.broker-frame{width:100%;height:65vh;min-height:430px;border:1px solid #30415d;border-radius:12px;background:#080d18}.broker-fallback{padding:11px;background:#0a1322;border:1px solid #26344b;border-radius:10px;margin-top:10px}.status-live{color:var(--green);font-size:12px;font-weight:800}.entry-overlay{display:none;position:fixed;z-index:1000;inset:0;background:#030711ed;align-items:center;justify-content:center;padding:16px}.entry-overlay.show{display:flex}.entry-box{width:min(520px,100%);background:#101b2c;border:2px solid #4b668e;border-radius:20px;padding:18px;text-align:center;box-shadow:0 20px 70px #000a}.entry-direction{font-size:48px;font-weight:950;letter-spacing:2px;margin:6px 0}.entry-count{font-size:34px;font-weight:900;color:var(--yellow)}#threeCandles{width:100%;height:auto;max-height:210px;object-fit:contain;background:#08111e;border:1px solid #34445e;border-radius:10px;margin:8px 0}.hidden-legacy{display:none!important}footer{max-width:1100px;margin:auto;padding:0 14px 24px;color:var(--muted);font-size:10px;line-height:1.6}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr 1fr}.broker-frame{height:62vh;min-height:380px}.entry-direction{font-size:42px}}@media(max-width:390px){h1{font-size:18px}.card{padding:11px}.tabs{gap:5px}.tab-btn{font-size:12px;padding:12px 5px}}
+</style></head><body>
+<header><h1>📊 PO DUAL ENGINE ANALYZER</h1><div class="sub">ANDROID WEBVIEW · V4.0 DUAL ENGINE CORE</div></header>
+<main>
+<div class="tabs" style="display:none"><button class="tab-btn active" data-tab="pocket">① POCKET OPTION</button><button class="tab-btn" data-tab="signal">② SIGNAL & ANALYSIS</button></div>
+<section id="tab-pocket" class="tab-panel">
+ <div class="card"><h2 class="section-title">POCKET OPTION · DEMO WORKSPACE</h2>
+  <div class="toolbar">
+   <div><label>ДАНСНЫ ГОРИМ</label><select id="demoMode"><option value="DEMO" selected>DEMO</option><option value="REAL">REAL (идэвхгүй)</option></select></div>
+   <div><label>ВАЛЮТЫН ХОС</label><select id="pair"><option>AUTO</option><option>EUR/USD OTC</option><option>GBP/USD OTC</option><option>USD/JPY OTC</option><option>AUD/CAD OTC</option><option>EUR/JPY OTC</option><option>GBP/JPY OTC</option><option>XAU/USD OTC</option></select></div>
+   <div><label>ОРОЛТЫН ДҮН</label><input id="stake" type="number" min="1" value="1"></div>
+  </div>
+  <div id="modeWarning" class="notice" style="margin-top:10px">DEMO ажиглалтын горим. Pocket Option-ийн DEMO дансанд тусад нь нэвтэрнэ.</div>
+  <div class="row" style="margin-top:10px"><button class="primary" id="openPocket">POCKET OPTION НЭЭХ ↗</button><button class="green" id="startDemoWatch">DEMO АЖИГЛАЛТ ЭХЛҮҮЛЭХ</button><button class="ghost" id="stopDemoWatch">ЗОГСООХ</button></div>
+  <div id="demoWatchStatus" class="tiny" style="margin-top:10px">АЖИГЛАЛТ ЭХЛЭЭГҮЙ</div>
+ </div>
+ <div class="card"><h2 class="section-title">АРИЛЖААНЫ ДЭЛГЭЦ</h2>
+  <iframe class="broker-frame" src="https://pocketoption.com/en/" title="Pocket Option" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <div class="broker-fallback"><b>Хэрэв дээрх цонхонд Pocket Option нээгдэхгүй бол:</b><div class="tiny" style="margin:5px 0 9px">Pocket Option зарим browser доторх iframe нэвтрэлтийг хориглож магадгүй. Тэгвэл тусдаа browser tab-д нээгээд энэ апп руу буцаж ирж болно.</div><button class="primary" id="openPocket2">POCKET OPTION-ИЙГ ТУСДАА НЭЭХ</button></div>
+ </div>
+ <div class="grid"><div class="metric"><span>СҮҮЛИЙН V4.0 СИГНАЛ</span><b id="smallDecision" class="neutral">WAITING</b></div><div class="metric"><span>ДАРААГИЙН M1 ОРОЛТЫН ЦАГ</span><b id="entryCountdownSmall">01:00</b></div></div>
+ <div class="notice" style="margin-top:10px">Энэ browser прототип нь Pocket Option-ийг нээх/нэвтрэх цонхыг туршиж үзүүлнэ. Одоогоор Pocket Option-ийн графикийг автоматаар унших, дансанд оролт илгээх API холболт хийгдээгүй. DEMO/REAL сонголт нь зөвхөн интерфейсийн тохиргоо.</div>
+</section>
+<section id="tab-signal" class="tab-panel active">
+ <div class="card"><h2 class="section-title">V4.0 ANALYZER · ТОХИРГОО</h2><div class="toolbar">
+  <div><label>TIMEFRAME</label><select id="tf"><option>M1</option><option>M2</option><option>M5</option></select></div>
+  <div><label>ШИНЖИЛГЭЭНИЙ ГОРИМ</label><select id="mode"><option value="balanced">BALANCED</option><option value="strict">STRICT — өндөр чанар</option></select></div>
+  <div><label>ЗУРГИЙН ТАНИЛТ</label><select id="sensitivity"><option value="normal" selected>MAX COVERAGE</option><option value="strict">HIGH PRECISION</option><option value="loose">EXTRA SENSITIVE</option></select></div>
+ </div><div class="row" style="margin-top:10px"><button class="green" id="audioEnable">🔊 ДУУ ИДЭВХЖҮҮЛЭХ</button><span class="tiny" id="tabHint">V4.0 DUAL ENGINE · зураг болон OHLC өгөгдлөөр анализ хийнэ.</span></div></div>
+ <div class="grid">
+  <div class="card"><h2 class="section-title">① CHART VISION — SCREENSHOT</h2><div class="upload"><div style="font-size:24px">🖼️</div><b>Графикийн screenshot сонгоно уу</b><div class="tiny">Pocket Option дээрээс графикаа screenshot хийгээд энд оруулна.</div><input id="file" type="file" accept="image/*"></div><div class="preview-wrap"><canvas id="view"></canvas></div>
+   <div class="row" style="margin-top:9px"><button class="ghost" id="resetCrop">ТАЙРАЛТ СЭРГЭЭХ</button><button class="primary" id="analyzeImage">ЗУРАГ ШИНЖЛЭХ</button></div>
+   <div class="row" style="margin-top:8px"><div><label>Зүүн %</label><input id="cropX" type="number" min="0" max="90" value="0"></div><div><label>Дээд %</label><input id="cropY" type="number" min="0" max="90" value="15"></div><div><label>Өргөн %</label><input id="cropW" type="number" min="10" max="100" value="70"></div><div><label>Өндөр %</label><input id="cropH" type="number" min="10" max="100" value="65"></div></div>
+   <div class="metrics" style="margin-top:10px"><div class="metric"><span>ТАНЬСАН ЛАА</span><b id="cCount">0</b></div><div class="metric"><span>ТАНИЛТЫН ЧАНАР</span><b id="cQuality">—</b></div><div class="metric"><span>ЧИГЛЭЛ</span><b id="cTrend">—</b></div></div>
+  </div>
+  <div class="card"><h2 class="section-title">② DUAL ENGINE — FINAL SIGNAL</h2><div class="signal"><span class="tiny">FINAL DECISION</span><strong id="decision" class="neutral">WAITING</strong><div id="decisionText" class="tiny">Зураг эсвэл OHLC өгөгдөл оруулна уу.</div><div class="progress"><i id="confidenceBar"></i></div><div class="tiny" style="margin-top:7px">Нэгдлийн оноо: <b id="confidence">—</b></div></div>
+   <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:10px"><div class="engine"><h3>ENGINE 01 · STRUCTURE</h3><div class="kv"><span>Чиг хандлага</span><b id="e1trend">—</b></div><div class="kv"><span>Дараалал</span><b id="e1seq">—</b></div><div class="kv"><span>Оноо</span><b id="e1score">—</b></div></div><div class="engine"><h3>ENGINE 02 · CANDLE ACTION</h3><div class="kv"><span>Сүүлийн лаа</span><b id="e2candle">—</b></div><div class="kv"><span>Моментум</span><b id="e2mom">—</b></div><div class="kv"><span>Оноо</span><b id="e2score">—</b></div></div></div>
+   <div class="engine" style="margin-top:10px"><h3>АНАЛИЗЫН ТАЙЛАН</h3><div id="reasons" class="tiny">Одоогоор мэдээлэл алга.</div></div>
+  </div>
+ </div>
+ <div class="card"><h2 class="section-title">③ OHLC DATA · RSI / EMA / MACD</h2><div class="tiny" style="margin-bottom:8px">Дор хаяж 20 лааны OHLC JSON өгөгдөл оруулна.</div><textarea id="ohlc" placeholder='[{"o":1.1,"h":1.2,"l":1.0,"c":1.15}]'></textarea><div class="row" style="margin-top:8px"><button class="ghost" id="sample">ТЕСТИЙН ӨГӨГДӨЛ</button><button class="green" id="analyzeOHLC">OHLC ШИНЖЛЭХ</button></div><div class="metrics" style="margin-top:10px"><div class="metric"><span>RSI (14)</span><b id="rsi">—</b></div><div class="metric"><span>EMA 9 / 21</span><b id="ema">—</b></div><div class="metric"><span>MACD</span><b id="macd">—</b></div></div></div>
+ <div class="card"><h2 class="section-title">④ СУРАЛЦАХ БҮРТГЭЛ · WIN / LOSS</h2><div class="metrics"><div class="metric"><span>НИЙТ</span><b id="total">0</b></div><div class="metric"><span>WIN</span><b class="buy" id="wins">0</b></div><div class="metric"><span>LOSS</span><b class="sell" id="losses">0</b></div></div><div class="row" style="margin-top:9px"><button class="green" id="win" disabled>WIN</button><button style="background:#9c3448" id="loss" disabled>LOSS</button><button class="ghost" id="clear">ЦЭВЭРЛЭХ</button></div><div class="history" id="history" style="margin-top:9px"></div><div class="notice" style="margin-top:9px">WIN/LOSS бүртгэл нь одоогийн V4.0-ийн localStorage бүртгэлтэй ижил. Энэ прототип шинэ дохионы алгоритмд автоматаар суралцан өөрчлөлт оруулахгүй; эхлээд туршилтын өгөгдөл цуглуулна.</div></div>
+</section>
+</main>
+<div class="entry-overlay" id="entryOverlay"><div class="entry-box"><div class="tiny">PO DUAL ENGINE · M1 ENTRY ALERT</div><div id="entrySignal" class="entry-direction neutral">NO TRADE</div><div id="entryNote" class="tiny">Оролтын дохио</div><canvas id="threeCandles" width="520" height="190"></canvas><div class="tiny">ДАРААГИЙН ЛАА ЭХЛЭХ ХҮРТЭЛ</div><div id="entryCountdown" class="entry-count">00:10</div><button class="ghost" style="width:100%;margin-top:8px" onclick="document.getElementById('entryOverlay').classList.remove('show')">ХААХ</button></div></div>
+<!-- Hidden legacy controls retained so the unchanged V4.0 analysis code remains compatible. -->
+<div class="hidden-legacy"><video id="liveVideo"></video><button id="startLive"></button><button id="stopLive"></button><select id="liveTf"><option value="60">M1</option></select><select id="leadTime"><option value="10">10</option></select><div id="countdown"></div><div id="liveState"></div><div id="liveStatus"></div></div>
+<footer>ANDROID WEBVIEW PREVIEW. V4.0-ийн зураг таних, DUAL ENGINE, OHLC тооцоолол, WIN/LOSS бүртгэлийн кодыг суурь болгон хадгалсан. Pocket Option iframe нэвтрэхийг хориглож болзошгүй тул тусдаа tab-аар нээх сонголт бий. Энэ хувилбар бодит үнийн feed/API эсвэл платформын автомат order холболтгүй; харуулсан 10 секундийн дохио нь хамгийн сүүлд анализ хийсэн зурагт тулгуурлана. DEMO/REAL сонголт нь бодит арилжааны горим солихгүй.</footer>
+<script>
+const $=id=>document.getElementById(id);
+let img=null, detected=[], lastSignal=null, ohlcData=[];
+let liveStream=null, liveTimer=null, liveFrame=null, audioReady=false, lastAlertBucket=null, liveBusy=false;
+function sourceWidth(){return img?(img.naturalWidth||img.videoWidth||img.width||0):0}
+function sourceHeight(){return img?(img.naturalHeight||img.videoHeight||img.height||0):0}
+const cv=$('view'),ctx=cv.getContext('2d',{willReadFrequently:true});
+function drawPreview(){
+ if(!img)return;
+ cv.width=sourceWidth();cv.height=sourceHeight();ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0);
+ const x=cv.width*clamp(+$('cropX').value,0,90)/100,y=cv.height*clamp(+$('cropY').value,0,90)/100,w=cv.width*clamp(+$('cropW').value,10,100)/100,h=cv.height*clamp(+$('cropH').value,10,100)/100;
+ ctx.fillStyle='rgba(0,0,0,.48)';ctx.fillRect(0,0,cv.width,cv.height);ctx.clearRect(x,y,w,h);ctx.drawImage(img,x,y,w,h,x,y,w,h);
+ ctx.strokeStyle='#f4c95d';ctx.lineWidth=Math.max(2,cv.width/500);ctx.strokeRect(x,y,w,h);
+}
+function clamp(n,a,b){return Math.max(a,Math.min(b,Number.isFinite(n)?n:a))}
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{img=im;drawPreview();};im.src=u;});
+['cropX','cropY','cropW','cropH'].forEach(id=>$(id).addEventListener('change',drawPreview));
+$('resetCrop').onclick=()=>{['cropX','cropY','cropW','cropH'].forEach((id,i)=>$(id).value=[0,15,70,65][i]);drawPreview();};
+function rgbToHsv(r,g,b){r/=255;g/=255;b/=255;let mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,h=0,s=mx===0?0:d/mx,v=mx;if(d){if(mx===r)h=((g-b)/d+(g<b?6:0));else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;}return[h,s,v];}
+function candlePixel(r,g,b,sens){
+ const [h,s,v]=rgbToHsv(r,g,b);if(v<.22||s<(sens==='strict'?.38:.27))return null;
+ // Common chart greens and reds; ignore low-saturation grid/text pixels.
+ if(h>=75&&h<=175)return 'up';
+ if(h<=18||h>=342)return 'down';
+ return null;
+}
+function parseImage(){
+ if(!img){alert('Эхлээд screenshot сонгоно уу.');return null;}
+ const x=Math.round(sourceWidth()*clamp(+$('cropX').value,0,90)/100),y=Math.round(sourceHeight()*clamp(+$('cropY').value,0,90)/100);
+ const w=Math.max(1,Math.round(sourceWidth()*clamp(+$('cropW').value,10,100)/100)),h=Math.max(1,Math.round(sourceHeight()*clamp(+$('cropH').value,10,100)/100));
+ const off=document.createElement('canvas');off.width=Math.min(w,1400);off.height=Math.min(h,1200);const ox=off.getContext('2d',{willReadFrequently:true});ox.drawImage(img,x,y,w,h,0,0,off.width,off.height);
+ const data=ox.getImageData(0,0,off.width,off.height).data,W=off.width,H=off.height,sens=$('sensitivity').value;
+ // Broad but color-aware mask: accept several Pocket Option red/green shades.
+ const mask=new Uint8Array(W*H),colors=new Uint8Array(W*H);
+ const sMin=sens==='strict'?0.38:(sens==='loose'?0.19:0.23),vMin=sens==='strict'?0.27:0.20;
+ for(let yy=0;yy<H;yy++)for(let xx=0;xx<W;xx++){
+  const i=(yy*W+xx)*4,r=data[i],g=data[i+1],b=data[i+2];
+  const [hh,ss,vv]=rgbToHsv(r,g,b);if(vv<vMin||ss<sMin)continue;
+  let c=0;
+  // Green candle palette; reject blue/cyan indicator curves.
+  if(hh>=68&&hh<=160&&g>r*1.10&&g>b*1.03)c=1;
+  // Red/orange candle palette.
+  else if((hh<=22||hh>=345)&&r>g*1.12&&r>b*1.08)c=2;
+  if(c){mask[yy*W+xx]=1;colors[yy*W+xx]=c;}
+ }
+ // Connected-component pass on actual red/green pixels. This keeps vertically
+ // separated candles apart even when their x-projections overlap.
+ const seen=new Uint8Array(W*H),components=[],queue=new Int32Array(W*H);
+ for(let idx=0;idx<mask.length;idx++){
+  if(!mask[idx]||seen[idx])continue;
+  let head=0,tail=0;queue[tail++]=idx;seen[idx]=1;
+  let minX=W,maxX=0,minY=H,maxY=0,up=0,down=0,pixels=0;
+  while(head<tail){const z=queue[head++],cx=z%W,cy=(z/W)|0;pixels++;if(colors[z]===1)up++;else down++;if(cx<minX)minX=cx;if(cx>maxX)maxX=cx;if(cy<minY)minY=cy;if(cy>maxY)maxY=cy;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=cx+dx,ny=cy+dy;if(nx<0||nx>=W||ny<0||ny>=H)continue;const nz=ny*W+nx;if(mask[nz]&&!seen[nz]){seen[nz]=1;queue[tail++]=nz;}}
+  }
+  const bw=maxX-minX+1,bh=maxY-minY+1;
+  if(pixels>=4&&bh>=6&&bw<=18)components.push({x:minX,y:minY,w:bw,h:bh,up,down,pixels});
+ }
+ // Merge fragments of the same candle (body + wick) only when their x-ranges
+ // overlap strongly and vertical gap is modest. Adjacent candles remain separate.
+ components.sort((a,b)=>a.x-b.x||a.y-b.y);
+ const merged=[];
+ for(const c of components){let best=null,bestGap=1e9;
+  for(const g of merged){const overlap=Math.max(0,Math.min(g.x+g.w,c.x+c.w)-Math.max(g.x,c.x));const minWidth=Math.min(g.w,c.w);const gap=Math.max(0,Math.max(g.y,c.y)-Math.min(g.y+g.h,c.y+c.h));
+   if(overlap>=Math.max(1,minWidth*.55)&&gap<=26&&gap<bestGap){best=g;bestGap=gap;}}
+  if(best){const x1=Math.min(best.x,c.x),y1=Math.min(best.y,c.y),x2=Math.max(best.x+best.w,c.x+c.w),y2=Math.max(best.y+best.h,c.y+c.h);best.x=x1;best.y=y1;best.w=x2-x1;best.h=y2-y1;best.up+=c.up;best.down+=c.down;best.pixels+=c.pixels;}
+  else merged.push({...c});
+ }
+ // Keep narrow candle-like objects; adaptive lower limits favor recall.
+ const candidates=merged.filter(g=>g.h>=7&&g.w<=18&&g.pixels>=5&&g.h>=g.w*1.15);
+ const candles=candidates.map(g=>({x:g.x+g.w/2,high:g.y,low:g.y+g.h,color:g.up>=g.down?'up':'down',strength:g.pixels,width:g.w,bodyShare:Math.min(1,g.w/g.h),box:{x:g.x,y:g.y,w:g.w,h:g.h}})).sort((a,b)=>a.x-b.x);
+ return {candles:candles.slice(-140),width:W,height:H,originX:x,originY:y};
+}
+function classify(c){return c.color==='up'?'ӨСӨХ':'БУУРАХ'}
+function imageAnalyze(){
+ const r=parseImage();if(!r)return;detected=r.candles;v5ParseInfo=r;
+ // Draw a numbered box around every detected candle on the source preview.
+ drawPreview();ctx.save();ctx.lineWidth=Math.max(2,cv.width/700);detected.forEach((c,i)=>{const bx=r.originX+c.box.x,by=r.originY+c.box.y;ctx.strokeStyle=c.color==='up'?'#25e6a0':'#ff6377';ctx.strokeRect(bx,by,c.box.w,c.box.h);if(c.box.w>3){ctx.fillStyle=c.color==='up'?'#25e6a0':'#ff6377';ctx.font='bold 10px sans-serif';ctx.fillText(String(i+1),bx,Math.max(10,by-2));}});ctx.restore();
+ $('cCount').textContent=detected.length;
+ const q=detected.length>=18?'GOOD':detected.length>=9?'MEDIUM':'LOW';
+ $('cQuality').textContent=q;$('cQuality').className=q==='GOOD'?'buy':q==='MEDIUM'?'neutral':'sell';
+ if(detected.length<6){$('cTrend').textContent='ТАНИЛТ ЦӨӨН';setDecision('NO TRADE',0,'Цөөн лаа илэрлээ. Зураг дээрх хүрээг шалгаж, тайралтын талбайг тохируулна уу.');return;}
+ const last=detected.slice(-Math.min(12,detected.length)),ups=last.filter(c=>c.color==='up').length,downs=last.length-ups;
+ // Screen y is inverted: smaller y means higher chart position.
+ const first=last[0],end=last[last.length-1],slope=first.high-end.high;
+ const trend=ups>=Math.ceil(last.length*.65)&&slope>0?'UPTREND':downs>=Math.ceil(last.length*.65)&&slope<0?'DOWNTREND':'SIDEWAYS';
+ $('cTrend').textContent=trend;
+ const last3=last.slice(-3),up3=last3.filter(c=>c.color==='up').length,dir=up3>=2?'BUY':up3<=1?'SELL':'WAIT';
+ const bodyAvg=last.reduce((a,c)=>a+c.bodyShare,0)/last.length;
+ const momentum=ups-downs;
+ const score1=clamp(50+momentum*5+(trend==='UPTREND'?12:trend==='DOWNTREND'?-12:0),0,100);
+ const score2=clamp(50+(dir==='BUY'?1:dir==='SELL'?-1:0)*Math.min(24,Math.abs(momentum)*4)+ (bodyAvg>.45?5:0),0,100);
+ $('e1trend').textContent=trend;$('e1seq').textContent=ups+'↑ / '+downs+'↓';$('e1score').textContent=Math.round(score1)+'/100';
+ $('e2candle').textContent=classify(last[last.length-1]);$('e2mom').textContent=momentum>1?'Эерэг':momentum< -1?'Сөрөг':'Саармаг';$('e2score').textContent=Math.round(score2)+'/100';
+ const direction1=score1>=57?'BUY':score1<=43?'SELL':'WAIT',direction2=score2>=57?'BUY':score2<=43?'SELL':'WAIT';
+ let final='NO TRADE',conf=Math.round((Math.max(score1,100-score1)+Math.max(score2,100-score2))/2);
+ if(direction1===direction2&&direction1!=='WAIT'&&detected.length>=9&&q!=='LOW')final=direction1;
+ if($('mode').value==='strict'&&conf<72)final='NO TRADE';
+ const reason=`Сүүлийн ${last.length} танигдсан баганан бүлгийн өнгө: ${ups} өсөх, ${downs} буурах. Engine 1: ${direction1}; Engine 2: ${direction2}. Танилтын чанар: ${q}.`;
+ $('reasons').textContent=reason;
+ setDecision(final,final==='NO TRADE'?Math.min(conf,60):conf,final==='NO TRADE'?'Хоёр хөдөлгүүр хангалттай санал нийлсэнгүй эсвэл танилтын чанар сул.': 'Хоёр хөдөлгүүр нэг чиглэлд санал нийлэв. Дохиог demo дээр баталгаажуул.');
+}
+function setDecision(d,c,t){$('decision').textContent=d;$('decision').className=d==='BUY'?'buy':d==='SELL'?'sell':'neutral';$('decisionText').textContent=t;$('confidence').textContent=c?c+'%':'—';$('confidenceBar').style.width=(c||0)+'%';lastSignal=d==='BUY'||d==='SELL'?d:null;$('win').disabled=!lastSignal;$('loss').disabled=!lastSignal;}
+$('analyzeImage').onclick=imageAnalyze;
+function ema(arr,p){let k=2/(p+1),v=arr.slice(0,p).reduce((a,b)=>a+b,0)/p;for(let i=p;i<arr.length;i++)v=arr[i]*k+v*(1-k);return v;}
+function rsi(arr,p=14){if(arr.length<=p)return null;let gains=0,loss=0;for(let i=arr.length-p;i<arr.length;i++){let d=arr[i]-arr[i-1];if(d>0)gains+=d;else loss-=d;}if(loss===0&&gains===0)return 50;if(loss===0)return 100;return 100-100/(1+(gains/p)/(loss/p));}
+function validateOHLC(d){if(!Array.isArray(d)||d.length<20)throw Error('OHLC-дор хаяж 20 лаа шаардлагатай.');return d.map((x,i)=>{const o=Number(x.o??x.open),h=Number(x.h??x.high),l=Number(x.l??x.low),c=Number(x.c??x.close);if(![o,h,l,c].every(Number.isFinite)||h<Math.max(o,c)||l>Math.min(o,c)||h<l)throw Error((i+1)+'-р лааны OHLC утга буруу байна.');return{o,h,l,c};});}
+function analyzeOHLC(){
+ try{ohlcData=validateOHLC(JSON.parse($('ohlc').value));const closes=ohlcData.map(x=>x.c),r=rsi(closes),e9=ema(closes,9),e21=ema(closes,21),e12=ema(closes,12),e26=ema(closes,26),mac=e12-e26;
+ $('rsi').textContent=r.toFixed(1);$('ema').textContent=e9.toFixed(5)+' / '+e21.toFixed(5);$('macd').textContent=mac.toFixed(5);
+ const last=ohlcData.slice(-5),up=last.filter(x=>x.c>x.o).length,trend=e9>e21?'BUY':e9<e21?'SELL':'WAIT';
+ const rBias=r<35?'BUY':r>65?'SELL':'WAIT',mBias=mac>0?'BUY':mac<0?'SELL':'WAIT';
+ const e1=trend===rBias?trend:trend==='WAIT'?rBias:'WAIT',e2=up>=4?'BUY':up<=1?'SELL':'WAIT';
+ $('e1trend').textContent=e9>e21?'EMA өсөх':e9<e21?'EMA буурах':'EMA хөндлөн';$('e1seq').textContent='RSI '+r.toFixed(1);$('e1score').textContent=(e1==='WAIT'?'NEUTRAL':e1) ;
+ $('e2candle').textContent=last[4].c>last[4].o?'ӨСӨХ':'БУУРАХ';$('e2mom').textContent=up+'/5 өсөх лаа';$('e2score').textContent=e2;
+ let final=e1===e2&&e1!=='WAIT'?e1:'NO TRADE';let conf=final==='NO TRADE'?56:Math.min(82,65+Math.abs(r-50)*.35);
+ if($('mode').value==='strict'&&conf<72)final='NO TRADE';
+ $('cCount').textContent=ohlcData.length;$('cQuality').textContent='OHLC';$('cTrend').textContent=trend;
+ $('reasons').textContent=`OHLC өгөгдөлд суурилсан тооцоо. RSI=${r.toFixed(1)}, MACD=${mac.toFixed(5)}, сүүлийн 5 лаанд ${up} өсөх лаа. RSI bias=${rBias}, MACD bias=${mBias}.`;
+ setDecision(final,conf,final==='NO TRADE'?'Индикатор болон лааны хөдөлгүүрүүд санал нийлсэнгүй.':'OHLC-д суурилсан хоёр хөдөлгүүр санал нийлэв.');
+ }catch(e){alert('Өгөгдлийн алдаа: '+e.message);}
+}
+$('analyzeOHLC').onclick=analyzeOHLC;
+$('sample').onclick=()=>{let p=1.1,d=[];for(let i=0;i<40;i++){let o=p,move=(Math.random()-.46)*.001,c=o+move,h=Math.max(o,c)+Math.random()*.0004,l=Math.min(o,c)-Math.random()*.0004;d.push({o:+o.toFixed(5),h:+h.toFixed(5),l:+l.toFixed(5),c:+c.toFixed(5)});p=c;}$('ohlc').value=JSON.stringify(d,null,2);};
+
+const liveVideo=$('liveVideo');
+function speakSignal(signal){
+ if(!audioReady)return;
+ try{
+  const u=new SpeechSynthesisUtterance(signal==='BUY'?'BUY':signal==='SELL'?'SELL':'NO TRADE');
+  u.lang='en-US';u.rate=0.88;u.volume=1;speechSynthesis.cancel();speechSynthesis.speak(u);
+ }catch(e){}
+}
+$('audioEnable').onclick=()=>{
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){const ac=new AC();ac.resume();const osc=ac.createOscillator(),gain=ac.createGain();gain.gain.value=.001;osc.connect(gain);gain.connect(ac.destination);osc.start();osc.stop(ac.currentTime+.03);}
+ audioReady=true;$('audioEnable').textContent='🔊 ДУУ БЭЛЭН';$('liveStatus').textContent='Дууны дохио идэвхжлээ.';}catch(e){$('liveStatus').textContent='Дуу идэвхжүүлэхэд алдаа гарлаа.';}
+};
+async function startBrowserLive(){
+ if(!navigator.mediaDevices?.getDisplayMedia){$('liveStatus').textContent='Энэ browser дэлгэц хуваалцах боломжгүй. Desktop Chrome ашиглана уу.';return;}
+ try{
+  liveStream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:5,max:10}},audio:false});
+  liveVideo.srcObject=liveStream;await liveVideo.play();
+  liveFrame=document.createElement('canvas');
+  liveStream.getVideoTracks()[0].addEventListener('ended',stopLive);
+  $('startLive').disabled=true;$('stopLive').disabled=false;
+  $('liveStatus').textContent='Дэлгэц холбогдлоо. Pocket Option chart-ийг томруулж, chart хэсэгт ROI тайралтаа тохируулна уу.';
+  liveTimer=setInterval(liveTick,250);
+ }catch(e){$('liveStatus').textContent='Дэлгэц холболт цуцлагдсан эсвэл зөвшөөрөгдөөгүй: '+e.message;}
+};
+function stopLive(){
+ if(liveTimer){clearInterval(liveTimer);liveTimer=null;}
+ if(liveStream){liveStream.getTracks().forEach(t=>t.stop());liveStream=null;}
+ liveVideo.srcObject=null;$('startLive').disabled=false;$('stopLive').disabled=true;
+ $('liveState').textContent='ЗОГССОН';$('liveStatus').textContent='Дэлгэцийн capture зогслоо.';
+}
+$('stopLive').onclick=()=>{if(window.AndroidCapture){AndroidCapture.stop()}stopLive()};
+// Native Android MediaProjection frames enter the unchanged V4.0 image-analysis pipeline.
+window.onNativeFrame=function(data){const im=new Image();im.onload=()=>{img=im;try{const r=parseImage();if(r){detected=r.candles;$('cCount').textContent=detected.length;const q=detected.length>=18?'GOOD':detected.length>=9?'MEDIUM':'LOW';$('cQuality').textContent=q;$('cQuality').className=q==='GOOD'?'buy':q==='MEDIUM'?'neutral':'sell';$('liveState').textContent=detected.length+' ЛАА · '+q;if(detected.length>=6)imageAnalyze();}}catch(e){$('liveStatus').textContent='Frame алдаа: '+e.message;}};im.src='data:image/jpeg;base64,'+data;};
+let nativeClock=null,nativeAlertBucket=-1;window.onNativeCaptureState=function(state){$('liveStatus').textContent=state;if(state==='ДЭЛГЭЦ ХОЛБОГДЛОО'){$('startLive').disabled=true;$('stopLive').disabled=false;if(nativeClock)clearInterval(nativeClock);nativeClock=setInterval(()=>{const p=Number($('liveTf').value),now=Date.now()/1000,remain=p-(Math.floor(now)%p),sec=Math.ceil(remain);$('countdown').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');const lead=Number($('leadTime').value),bucket=Math.floor(now/p);if(sec<=lead&&bucket!==nativeAlertBucket){nativeAlertBucket=bucket;const d=$('decision').textContent;speakSignal(d==='BUY'||d==='SELL'?d:'NO TRADE');$('liveStatus').textContent='ШИНЭ ЛААНААС '+lead+' секундийн өмнө: '+d; }},250);}else if(state==='ЗОГССОН'){$('startLive').disabled=false;$('stopLive').disabled=true;if(nativeClock)clearInterval(nativeClock);}};
+function liveTick(){
+ if(!liveStream||liveVideo.readyState<2||liveBusy)return;
+ const w=liveVideo.videoWidth,h=liveVideo.videoHeight;if(!w||!h)return;
+ liveFrame.width=w;liveFrame.height=h;liveFrame.getContext('2d',{willReadFrequently:true}).drawImage(liveVideo,0,0,w,h);
+ img=liveFrame;
+ // Live ROI defaults to broad chart area; existing crop controls can refine it.
+ liveBusy=true;
+ try{
+  const result=parseImage();
+  if(result){
+   detected=result.candles;
+   $('cCount').textContent=detected.length;
+   const q=detected.length>=18?'GOOD':detected.length>=9?'MEDIUM':'LOW';
+   $('cQuality').textContent=q;$('cQuality').className=q==='GOOD'?'buy':q==='MEDIUM'?'neutral':'sell';
+   $('liveState').textContent=detected.length+' ЛАА · '+q;
+   if(detected.length>=6){
+    // Reuse the original V3.2 dual-engine decision logic on the captured frame.
+    const prev=lastSignal;imageAnalyze();
+    // imageAnalyze's signal is only displayed continuously; actual voice fires once per candle boundary.
+    lastSignal=prev;
+   }
+  }
+ }catch(e){$('liveStatus').textContent='Frame боловсруулах алдаа: '+e.message;}
+ finally{liveBusy=false;}
+ const period=Number($('liveTf').value)*1000,now=Date.now(),remaining=period-(now%period);
+ const secs=Math.ceil(remaining/1000);$('countdown').textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');
+ const lead=Number($('leadTime').value);
+ const bucket=Math.floor(now/period);
+ if(secs<=lead&&lastAlertBucket!==bucket){
+  lastAlertBucket=bucket;
+  const d=$('decision').textContent;
+  if(d==='BUY'||d==='SELL'){speakSignal(d);$('liveStatus').textContent='ШИНЭ ЛААНААС '+lead+' секундийн өмнөх дохио: '+d;}
+  else{speakSignal('NO TRADE');$('liveStatus').textContent='ШИНЭ ЛААНААС '+lead+' секундийн өмнө: NO TRADE';}
+ }
+}
+
+function ledger(){let a=JSON.parse(localStorage.getItem('poLedgerV3')||'[]');$('total').textContent=a.length;$('wins').textContent=a.filter(x=>x.result==='WIN').length;$('losses').textContent=a.filter(x=>x.result==='LOSS').length;$('history').innerHTML=a.slice().reverse().slice(0,30).map(x=>`<div>${x.time} · <b>${x.signal}</b> · <span class="${x.result==='WIN'?'buy':'sell'}">${x.result}</span></div>`).join('')||'<div class="muted">Одоогоор бүртгэл алга.</div>';}
+function saveResult(result){if(!lastSignal)return;let a=JSON.parse(localStorage.getItem('poLedgerV3')||'[]');a.push({signal:lastSignal,result,time:new Date().toLocaleString()});localStorage.setItem('poLedgerV3',JSON.stringify(a));lastSignal=null;$('win').disabled=true;$('loss').disabled=true;ledger();}
+$('win').onclick=()=>saveResult('WIN');$('loss').onclick=()=>saveResult('LOSS');$('clear').onclick=()=>{if(confirm('Бүх бүртгэлийг устгах уу?')){localStorage.removeItem('poLedgerV3');ledger();}};
+ledger();
+
+// V5.0 browser two-tab shell: the V4.0 analysis functions above remain the signal engine.
+function switchTab(name){
+ document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+name));
+ document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+ if(name==='signal') $('tabHint').textContent='V4.0 DUAL ENGINE · зураг болон OHLC өгөгдлөөр анализ хийнэ.';
+}
+document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+$('openPocket').onclick=()=>window.open('https://pocketoption.com/en/', '_blank', 'noopener');
+$('openPocket2').onclick=()=>window.open('https://pocketoption.com/en/', '_blank', 'noopener');
+$('demoMode').addEventListener('change',()=>{
+ const real=$('demoMode').value==='REAL';
+ $('modeWarning').textContent=real?'REAL горим зөвхөн интерфейсийн сонголт. Энэ хувилбар бодит арилжаа нээхгүй.':'DEMO ажиглалтын горим. Платформын DEMO дансанд тусад нь нэвтэрнэ.';
+ $('modeWarning').className=real?'notice danger':'notice';
+});
+let v5ParseInfo=null;
+function renderThreeCandles(){
+ const c=$('threeCandles'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.fillStyle='#08111e';g.fillRect(0,0,c.width,c.height);
+ if(!img||!detected||detected.length<3){g.fillStyle='#8ea0ba';g.font='13px system-ui';g.textAlign='center';g.fillText('3 лааны зураг анализ хийсний дараа гарна',c.width/2,c.height/2);return;}
+ const last=detected.slice(-3),minX=Math.min(...last.map(x=>x.box.x)),maxX=Math.max(...last.map(x=>x.box.x+x.box.w)),minY=Math.min(...last.map(x=>x.box.y)),maxY=Math.max(...last.map(x=>x.box.y+x.box.h));
+ const padX=Math.max(16,(maxX-minX)*.25),padY=Math.max(18,(maxY-minY)*.35);
+ const roiX=Math.max(0,minX-padX),roiY=Math.max(0,minY-padY),roiW=Math.min(sourceWidth()-roiX,maxX-minX+padX*2),roiH=Math.min(sourceHeight()-roiY,maxY-minY+padY*2);
+ // Candle boxes are relative to the crop; map back to original image coordinates.
+ const ox=v5ParseInfo?.originX||0,oy=v5ParseInfo?.originY||0;
+ const cropSourceW=sourceWidth()*clamp(+$('cropW').value,10,100)/100,cropSourceH=sourceHeight()*clamp(+$('cropH').value,10,100)/100;
+ const scaleX=cropSourceW/(v5ParseInfo?.width||cropSourceW),scaleY=cropSourceH/(v5ParseInfo?.height||cropSourceH);
+ const sx=Math.max(0,ox+roiX*scaleX),sy=Math.max(0,oy+roiY*scaleY),sw=Math.max(1,Math.min(sourceWidth()-sx,roiW*scaleX)),sh=Math.max(1,Math.min(sourceHeight()-sy,roiH*scaleY));
+ try{g.drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);}catch(e){}
+ g.strokeStyle='#f4c95d';g.lineWidth=2;g.strokeRect(1,1,c.width-2,c.height-2);
+}
+let v5LastBucket=-1,v5PopupShown=false;
+function v5Clock(){
+ const now=Date.now(),period=60000,remain=period-(now%period),sec=Math.ceil(remain/1000),bucket=Math.floor(now/period);
+ $('entryCountdown').textContent='00:'+String(sec).padStart(2,'0');
+ $('entryCountdownSmall').textContent='00:'+String(sec).padStart(2,'0');
+ if(sec<=10 && bucket!==v5LastBucket){
+   v5LastBucket=bucket;v5PopupShown=true;
+   const d=$('decision').textContent;
+   $('entrySignal').textContent=(d==='BUY'||d==='SELL')?d:'NO TRADE';
+   $('entrySignal').className='entry-direction '+(d==='BUY'?'buy':d==='SELL'?'sell':'neutral');
+   $('entryOverlay').classList.add('show');
+   $('entryNote').textContent=(d==='BUY'||d==='SELL')?'Сүүлийн анализын дохио · 10 секундийн цонх':'Одоогоор оролтын дохио алга. NO TRADE';
+   renderThreeCandles();
+   if(d==='BUY'||d==='SELL') speakSignal(d);
+ }
+ if(sec>10 && v5PopupShown){$('entryOverlay').classList.remove('show');v5PopupShown=false;}
+ if(sec===60){$('entryOverlay').classList.remove('show');v5PopupShown=false;}
+}
+setInterval(v5Clock,250);
+const originalSetDecision=setDecision;
+setDecision=function(d,c,t){originalSetDecision(d,c,t);$('smallDecision').textContent=d;$('smallDecision').className=d==='BUY'?'buy':d==='SELL'?'sell':'neutral';renderThreeCandles();};
+$('startDemoWatch').onclick=()=>{
+ $('demoWatchStatus').textContent='DEMO АЖИГЛАЛТ ИДЭВХТЭЙ · СИГНАЛЫГ 10 СЕКУНДИЙН ЦОНХООР ХАРУУЛНА';
+ $('demoWatchStatus').className='status-live';
+ $('startDemoWatch').textContent='DEMO АЖИГЛАЛТ АСААЛТТАЙ';
+ $('startDemoWatch').disabled=true;
+};
+$('stopDemoWatch').onclick=()=>{
+ $('demoWatchStatus').textContent='АЖИГЛАЛТ ЗОГССОН';$('demoWatchStatus').className='muted';
+ $('startDemoWatch').textContent='DEMO АЖИГЛАЛТ ЭХЛҮҮЛЭХ';$('startDemoWatch').disabled=false;
+ $('entryOverlay').classList.remove('show');v5PopupShown=false;
+};
+// Keep the signal tab as the initial landing screen and restore the existing V4 ledger.
+ledger();renderThreeCandles();
+</script></body></html>
